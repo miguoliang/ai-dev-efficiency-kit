@@ -1,0 +1,38 @@
+# 可复用的 AI 代码审查质量门禁。复制到业务仓库的 .github/workflows/。
+name: ai-code-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install efficiency-kit
+        run: pip install "ai-dev-efficiency-kit>=0.1.0"
+      - name: Collect unified diff
+        run: |
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          git diff "origin/${{ github.base_ref }}"...HEAD > /tmp/pr.diff
+      - name: Run AI review gate
+        env:
+          EFFICIENCY_KIT_LLM_PROVIDER: mock
+          EFFICIENCY_KIT_FAIL_ON: blocker
+        run: |
+          mkdir -p reports
+          efficiency-kit review \
+            --diff-file /tmp/pr.diff \
+            --json-out reports/review.json \
+            --md-out reports/review.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-review-report
+          path: reports/

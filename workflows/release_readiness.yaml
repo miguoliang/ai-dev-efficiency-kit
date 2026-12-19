@@ -1,0 +1,69 @@
+name: release_readiness
+version: 1
+description: Go / no-go / human-exception gate before a production release.
+confidence_threshold: 0.7
+input:
+  schema:
+    service: string
+    tests_passed: boolean
+    coverage: number
+    open_blockers: integer
+    changelog_updated: boolean
+steps:
+  - id: snapshot
+    type: transform
+    assign:
+      service: "${input.service}"
+      tests_passed: "${input.tests_passed}"
+      coverage:
+        from: input.coverage
+        as: float
+      open_blockers:
+        from: input.open_blockers
+        as: int
+      changelog_updated: "${input.changelog_updated}"
+    next: decide
+  - id: decide
+    type: ai_decision
+    system: "TASK:RELEASE\nRelease readiness. Return JSON only."
+    prompt: |
+      Release candidate:
+      service: ${snapshot.service}
+      tests_passed: ${snapshot.tests_passed}
+      coverage: ${snapshot.coverage}
+      open_blockers: ${snapshot.open_blockers}
+      changelog_updated: ${snapshot.changelog_updated}
+    output_schema:
+      type: object
+      properties:
+        verdict: {type: string}
+        action: {type: string}
+        confidence: {type: number}
+        reason: {type: string}
+      required: [verdict, action, confidence, reason]
+    min_confidence: 0.7
+    fallback_step: human_review
+    next: route
+  - id: route
+    type: branch
+    source: decide.action
+    cases:
+      approve_release: approve
+      block_release: block
+      human_review: human_review
+      default: human_review
+  - id: approve
+    type: action
+    action: approve_release
+    params:
+      tag: "${snapshot.service}-ready"
+  - id: block
+    type: action
+    action: block_release
+    params:
+      reason: "${decide.reason}"
+  - id: human_review
+    type: action
+    action: queue_human_review
+    params:
+      queue: release-managers

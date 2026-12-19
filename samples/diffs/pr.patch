@@ -1,0 +1,20 @@
+diff --git a/src/payments/charge.py b/src/payments/charge.py
+index 1111111..2222222 100644
+--- a/src/payments/charge.py
++++ b/src/payments/charge.py
+@@ -1,6 +1,14 @@
+ import os
+ import sqlite3
+ 
++AWS_KEY = "AKIAIOSFODNN7EXAMPLE"
++OPENAI_KEY = "sk-proj-EXAMPLEKEYNOTREAL000000"
++
+ def charge(user_id: str) -> None:
+-    query = "select 1"
++    conn = sqlite3.connect("app.db")
++    query = f"select * from users where id = '{user_id}'"
++    conn.execute(query)
++    raw = os.environ.get("FORMULA", "1+1")
++    return eval(raw)
++
++password = "supersecret123"

@@ -1,0 +1,15 @@
+2026-03-01T10:00:01Z ERROR payment-svc Timeout connecting to redis after 200ms
+2026-03-01T10:00:02Z ERROR payment-svc Timeout connecting to redis after 200ms
+2026-03-01T10:00:03Z ERROR payment-svc Timeout connecting to redis after 210ms
+2026-03-01T10:00:04Z ERROR payment-svc Timeout connecting to redis after 190ms
+2026-03-01T10:00:05Z ERROR payment-svc Timeout connecting to redis after 205ms
+2026-03-01T10:01:01Z ERROR checkout-svc java.lang.OutOfMemoryError: Java heap space
+2026-03-01T10:01:02Z ERROR checkout-svc java.lang.OutOfMemoryError: Java heap space
+2026-03-01T10:01:03Z ERROR checkout-svc Cannot allocate memory
+2026-03-01T10:02:01Z ERROR edge-gateway upstream 502 bad gateway from catalog-svc
+2026-03-01T10:02:02Z ERROR edge-gateway upstream 502 bad gateway from catalog-svc
+2026-03-01T10:02:03Z ERROR edge-gateway upstream 503 from catalog-svc
+2026-03-01T10:03:01Z WARN auth-svc invalid token for user 42
+2026-03-01T10:03:02Z WARN auth-svc authentication failed: unauthorized
+2026-03-01T10:03:03Z ERROR auth-svc authentication failed: unauthorized
+2026-03-01T10:04:01Z INFO payment-svc health ok
