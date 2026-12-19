@@ -1,0 +1,74 @@
+name: incident_triage
+version: 1
+description: Cluster-style incident routing with low-confidence human fallback.
+confidence_threshold: 0.7
+input:
+  schema:
+    alert_name: string
+    service: string
+    error_count: integer
+    message: string
+steps:
+  - id: normalize
+    type: transform
+    assign:
+      service:
+        from: input.service
+        as: lower
+      error_count:
+        from: input.error_count
+        as: int
+      alert_name: "${input.alert_name}"
+      message: "${input.message}"
+    next: decide
+  - id: decide
+    type: ai_decision
+    system: "TASK:TRIAGE\nReturn JSON only."
+    prompt: |
+      Incident payload:
+      alert_name: ${normalize.alert_name}
+      service: ${normalize.service}
+      error_count: ${normalize.error_count}
+      message: ${normalize.message}
+      Decide page_oncall, create_ticket, observe, or human_review.
+    output_schema:
+      type: object
+      properties:
+        severity: {type: string}
+        action: {type: string}
+        confidence: {type: number}
+        reason: {type: string}
+      required: [severity, action, confidence, reason]
+    min_confidence: 0.7
+    fallback_step: human_review
+    next: route
+  - id: route
+    type: branch
+    source: decide.action
+    cases:
+      page_oncall: page_oncall
+      create_ticket: create_ticket
+      observe: observe
+      default: human_review
+  - id: page_oncall
+    type: action
+    action: notify
+    params:
+      channel: pager
+      message: "Paging ${normalize.service}: ${normalize.alert_name}"
+  - id: create_ticket
+    type: action
+    action: create_ticket
+    params:
+      title: "${normalize.alert_name} on ${normalize.service}"
+  - id: observe
+    type: action
+    action: observe
+    params:
+      window_minutes: "15"
+  - id: human_review
+    type: action
+    action: queue_human_review
+    params:
+      queue: sre-incident
+      reason: "Low confidence or validation fallback for ${normalize.alert_name}"
