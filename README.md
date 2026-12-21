@@ -1,8 +1,16 @@
 # AI Dev Efficiency Kit
 
+[![CI](https://github.com/miguoliang/ai-dev-efficiency-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/miguoliang/ai-dev-efficiency-kit/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 面向企业 **AI-Native 工程效能与工作流自动化** 的 Python 3.11+ 参考工具包。默认 **离线 mock 模式**，不需要任何 API Key 即可端到端运行；同时提供 OpenAI 兼容 / LiteLLM / Anthropic、Langfuse、OpenTelemetry 的干净适配器。
 
 仓库：[`miguoliang/ai-dev-efficiency-kit`](https://github.com/miguoliang/ai-dev-efficiency-kit)
+
+<p align="center">
+  <img src="docs/assets/demo-terminal.png" alt="Offline mock demo: AI PR review, sample ROI summary, and 24 pytest tests passing" width="820" />
+</p>
 
 ## 架构
 
